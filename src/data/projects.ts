@@ -290,11 +290,11 @@ export const projects: Project[] = [
       es: "289.640 registros limpios en una base ligera que carga al instante, con terminal interactivo, 3 idiomas, tema claro/oscuro y diseño responsivo."
     },
     tags: ["React", "TypeScript", "R", "Data Viz", "COVID-19", "Saúde Pública"],
-    githubUrl: "https://github.com/manoelja/r-introducion",
-    caseStudyUrl: "https://r-introducion.vercel.app",
+    githubUrl: "https://github.com/manoelja/r-introduction",
+    caseStudyUrl: "https://r-introduction.vercel.app",
     image: "/svg/r-introduction.svg",
-    imageDark: "/dark/r-introducion-dark.jpg",
-    imageLight: "/light/r-introducion-light.png",
+    imageDark: "/dark/r-introduction-dark.jpg",
+    imageLight: "/light/r-introduction-light.png",
     hasPngStep: true
   },
   {
