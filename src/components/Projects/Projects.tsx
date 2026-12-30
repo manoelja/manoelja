@@ -1,43 +1,55 @@
-import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import './Projects.css';
 import { projects, type Project } from '../../data/projects';
-import { Github, ExternalLink, ChevronDown, Clock } from 'lucide-react';
-import { useLongPress } from '../../hooks/useLongPress';
+import { Github, ExternalLink, ChevronDown, ChevronUp, Clock } from 'lucide-react';
+
+type ClickStep = 0 | 1 | 2;
 
 interface ProjectCardProps {
   project: Project;
   isExpanded: boolean;
-  clickStep: 0 | 1 | 2;
+  clickStep: ClickStep;
   onToggle: () => void;
-  setClickStep: (step: 0 | 1 | 2) => void;
-  currentLang: string;
-  t: (key: string) => string;
+  setClickStep: (step: ClickStep) => void;
 }
 
-const ProjectCard = ({ project, isExpanded, clickStep, onToggle, setClickStep, currentLang, t }: ProjectCardProps) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isInView, setIsInView] = useState(false);
+const INITIAL_VISIBLE = 6;
+const MIN_COLLAPSED_PROJECTS = 4;
 
-  // IntersectionObserver: só carrega o SVG animado quando o card está perto do viewport
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card || isInView) return;
+const ProjectCard = ({
+  project,
+  isExpanded,
+  clickStep,
+  onToggle,
+  setClickStep
+}: ProjectCardProps) => {
+  const { t, i18n } = useTranslation();
+  const currentLang = i18n.language.split('-')[0];
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.unobserve(card);
-        }
-      },
-      { rootMargin: '150px' }
+  const [svgError, setSvgError] = useState(false);
+  const [pngError, setPngError] = useState(false);
+
+  const title = project.title[currentLang] || project.title['pt'];
+  const category = project.category[currentLang] || project.category['pt'];
+
+  if (project.comingSoon) {
+    return (
+      <div className="project-card coming-soon">
+        <div className="coming-soon-content">
+          <div className="coming-soon-icon">
+            <Clock size={32} />
+          </div>
+          <span className="coming-soon-text">{title}</span>
+          <span className="coming-soon-sub">{t('projects.coming_soon')}</span>
+        </div>
+      </div>
     );
+  }
 
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, [isInView]);
+  const hasSvg = Boolean(project.image) && !svgError;
+  // Fluxo antigo: 1º clique troca SVG pelo print (PNG), 2º clique abre o resumo.
+  const showPng = Boolean(project.hasPngStep && clickStep >= 1 && !pngError);
 
   const handleCardClick = () => {
     if (project.hasPngStep && !isExpanded) {
@@ -52,184 +64,147 @@ const ProjectCard = ({ project, isExpanded, clickStep, onToggle, setClickStep, c
     }
   };
 
-  const longPressHandlers = useLongPress({
-    onClick: handleCardClick,
-    delay: 500
-  });
-
-  const showPng = project.hasPngStep && clickStep >= 1;
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleCardClick();
-    }
-  };
-
-  if (project.comingSoon) {
-    return (
-      <motion.div className="project-card coming-soon">
-        <div className="coming-soon-content">
-          <div className="coming-soon-icon">
-            <Clock size={32} />
-          </div>
-          <span className="coming-soon-text">
-            {project.title[currentLang] || project.title['pt']}
-          </span>
-          <span className="coming-soon-sub">
-            Em Desenvolvimento
-          </span>
-        </div>
-      </motion.div>
-    );
-  }
-
   return (
-    <motion.div
-      ref={cardRef}
-      className={`project-card ${isExpanded ? 'expanded' : ''}`}
-      style={{ cursor: 'pointer' }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      {...longPressHandlers}
-    >
-      {/* SVG Background - ocupa todo o card */}
-      {project.image && (
-        <div className="project-card-bg">
-          {isInView ? (
-            <AnimatePresence mode="wait">
-              {!showPng ? (
-                <motion.img
-                  key="svg"
-                  src={project.image}
-                  alt={project.title[currentLang] || project.title['pt']}
-                  className="project-bg-image"
-                  loading="lazy"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4 }}
-                />
-              ) : (
-                <motion.div
-                  key="png"
-                  className="project-bg-png-wrapper"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  {/* As duas variantes ficam carregadas; o CSS mostra só a do tema atual */}
-                  <img
-                    src={project.imageDark}
-                    alt={project.title[currentLang] || project.title['pt']}
-                    className="project-bg-image project-bg-png project-bg-png-dark"
-                    loading="lazy"
-                  />
-                  <img
-                    src={project.imageLight}
-                    alt={project.title[currentLang] || project.title['pt']}
-                    className="project-bg-image project-bg-png project-bg-png-light"
-                    loading="lazy"
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          ) : (
-            <div className="project-bg-placeholder" />
-          )}
-          <div className="project-bg-overlay"></div>
-        </div>
-      )}
+    <article className={`project-card ${isExpanded ? 'expanded' : ''}`}>
+      {/* Fundo do card: SVG, print (PNG por tema) ou fallback gerado */}
+      <div className="project-card-bg">
+        {showPng ? (
+          <div className="project-bg-png-wrapper">
+            {/* As duas variantes ficam no DOM; o CSS mostra só a do tema atual */}
+            {project.imageDark && (
+              <img
+                src={project.imageDark}
+                alt=""
+                className="project-bg-image project-bg-png project-bg-png-dark"
+                loading="lazy"
+                decoding="async"
+                onError={() => setPngError(true)}
+              />
+            )}
+            {project.imageLight && (
+              <img
+                src={project.imageLight}
+                alt=""
+                className="project-bg-image project-bg-png project-bg-png-light"
+                loading="lazy"
+                decoding="async"
+                onError={() => setPngError(true)}
+              />
+            )}
+          </div>
+        ) : hasSvg ? (
+          <img
+            src={project.image}
+            alt=""
+            className="project-bg-image"
+            loading="lazy"
+            decoding="async"
+            onError={() => setSvgError(true)}
+          />
+        ) : (
+          <div className="project-bg-fallback" aria-hidden="true">
+            <span className="project-bg-fallback-title">{title}</span>
+          </div>
+        )}
+        <div className="project-bg-overlay"></div>
+      </div>
 
       {/* Botões sobrepostos no topo */}
       <div className="project-overlay-buttons">
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Github"
-          className="overlay-btn github-btn"
-          onPointerDown={(e) => e.stopPropagation()}
-          onPointerUp={(e) => e.stopPropagation()}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Github size={20} />
-        </a>
+        {project.githubUrl && project.githubUrl !== '#' && (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('projects.view_code')}
+            title={t('projects.view_code')}
+            className="overlay-btn github-btn"
+          >
+            <Github size={20} />
+          </a>
+        )}
 
-        {project.caseStudyUrl && (
+        {project.caseStudyUrl && project.caseStudyUrl !== '#' && (
           <a
             href={project.caseStudyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Ver Projeto"
+            aria-label={t('projects.view_site')}
+            title={t('projects.view_site')}
             className="overlay-btn link-btn"
-            onPointerDown={(e) => e.stopPropagation()}
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
           >
             <ExternalLink size={18} />
           </a>
         )}
       </div>
 
-      {/* Conteúdo inferior - categoria e seta */}
+      {/* Gatilho de clique do card */}
+      <button
+        type="button"
+        className="project-card-trigger"
+        onClick={handleCardClick}
+        aria-expanded={isExpanded}
+        aria-controls={`project-details-${project.id}`}
+        aria-label={`${t('projects.view_details')}: ${title}`}
+      />
+
+      {/* Conteúdo inferior - categoria, título e seta */}
       <div className="project-card-footer">
-        <span className="project-category-badge">
-          {project.category[currentLang] || project.category['pt']}
-        </span>
-        <motion.div
-          className="expand-indicator"
-          animate={{ rotate: isExpanded ? 180 : 0 }}
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
-        >
+        <div className="project-card-footer-info">
+          <span className="project-category-badge">{category}</span>
+          <span className="project-card-title">{title}</span>
+        </div>
+        <div className="expand-indicator" aria-hidden="true">
           <ChevronDown size={22} />
-        </motion.div>
+        </div>
       </div>
 
-      {/* Detalhes expandidos com transição */}
-      <AnimatePresence mode="wait">
-        {isExpanded && (
-          <motion.div
-            key="details"
-            className="project-expanded-content"
-            initial={{ opacity: 0, y: 20, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: 'auto' }}
-            exit={{ opacity: 0, y: 20, height: 0 }}
-            transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <div className="project-details-inner">
-              <h3 className="project-title-expanded">
-                {project.title[currentLang] || project.title['pt']}
-              </h3>
-              <p className="project-desc-expanded">
-                {project.description[currentLang] || project.description['pt']}
-              </p>
-              <div className="project-details-grid">
-                <div className="detail-block">
-                  <span className="detail-label">{t('projects.challenge')}</span>
-                  <span className="detail-value">
-                    {project.problem[currentLang] || project.problem['pt']}
-                  </span>
-                </div>
-                <div className="detail-block highlight-block">
-                  <span className="detail-label">{t('projects.impact')}</span>
-                  <span className="detail-value highlight">
-                    {project.result[currentLang] || project.result['pt']}
-                  </span>
-                </div>
+      {/* Resumo expandido */}
+      {isExpanded && (
+        <div
+          id={`project-details-${project.id}`}
+          className="project-expanded-content"
+        >
+          <div className="project-details-inner">
+            <div className="project-expanded-header">
+              <h3 className="project-title-expanded">{title}</h3>
+              <button
+                type="button"
+                className="project-collapse-btn"
+                onClick={onToggle}
+                aria-label={t('projects.close_details')}
+                title={t('projects.close_details')}
+              >
+                <ChevronUp size={18} />
+              </button>
+            </div>
+
+            <p className="project-desc-expanded">
+              {project.description[currentLang] || project.description['pt']}
+            </p>
+            <div className="project-details-grid">
+              <div className="detail-block">
+                <span className="detail-label">{t('projects.challenge')}</span>
+                <span className="detail-value">
+                  {project.problem[currentLang] || project.problem['pt']}
+                </span>
               </div>
-              <div className="project-tags-expanded">
-                {project.tags.map(tag => (
-                  <span key={tag} className="tag-expanded">{tag}</span>
-                ))}
+              <div className="detail-block highlight-block">
+                <span className="detail-label">{t('projects.impact')}</span>
+                <span className="detail-value highlight">
+                  {project.result[currentLang] || project.result['pt']}
+                </span>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+            <div className="project-tags-expanded">
+              {project.tags.map(tag => (
+                <span key={tag} className="tag-expanded">{tag}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </article>
   );
 };
 
@@ -237,7 +212,9 @@ const Projects = () => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language.split('-')[0];
   const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [clickSteps, setClickSteps] = useState<Record<number, 0 | 1 | 2>>({});
+  const [clickSteps, setClickSteps] = useState<Record<number, ClickStep>>({});
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const toggleProject = (id: number) => {
     setClickSteps(prev => {
@@ -245,70 +222,137 @@ const Projects = () => {
       Object.keys(next).forEach(key => {
         if (Number(key) !== id) next[Number(key)] = 0;
       });
-      // Se estiver colapsando, reseta o clickStep deste card também
-      if (expandedId === id) {
-        next[id] = 0;
-      }
+      // Ao recolher, o card volta para o SVG (passo 0).
+      if (expandedId === id) next[id] = 0;
       return next;
     });
-    
-    setExpandedId(expandedId === id ? null : id);
+    setExpandedId(prev => (prev === id ? null : id));
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1
-      }
-    }
-  };
+  // Projetos em destaque primeiro, mantendo a ordem original dentro de cada grupo.
+  const orderedProjects = useMemo(() => {
+    const featured = projects.filter(p => p.featured);
+    const rest = projects.filter(p => !p.featured);
+    return [...featured, ...rest];
+  }, []);
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] as const }
-    }
-  };
+  // Categorias únicas no idioma atual, na ordem em que aparecem.
+  const categories = useMemo(() => {
+    const unique = new Set<string>();
+    projects.forEach(p => {
+      if (p.comingSoon) return;
+      const cat = p.category[currentLang] || p.category['pt'];
+      if (cat) unique.add(cat);
+    });
+    return Array.from(unique);
+  }, [currentLang]);
+
+  const effectiveCategory =
+    activeCategory && categories.includes(activeCategory) ? activeCategory : null;
+
+  const filteredProjects = useMemo(() => {
+    if (!effectiveCategory) return orderedProjects;
+    return orderedProjects.filter(
+      p => (p.category[currentLang] || p.category['pt']) === effectiveCategory
+    );
+  }, [orderedProjects, effectiveCategory, currentLang]);
+
+  const featuredCount = orderedProjects.filter(p => p.featured).length;
+  const collapsedCount =
+    featuredCount > 0
+      ? Math.min(orderedProjects.length, Math.max(featuredCount, MIN_COLLAPSED_PROJECTS))
+      : Math.min(INITIAL_VISIBLE, orderedProjects.length);
+
+  const visibleProjects = effectiveCategory
+    ? filteredProjects
+    : showAll
+      ? orderedProjects
+      : orderedProjects.slice(0, collapsedCount);
+
+  const hasMore = !effectiveCategory && orderedProjects.length > collapsedCount;
 
   return (
     <section id="projects" className="projects">
       <div className="container">
-        <motion.h2
-          className="section-title"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          {t('projects.title')}
-        </motion.h2>
+        <h2 className="section-title">{t('projects.title')}</h2>
 
-        <motion.div
-          className="projects-grid"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-        >
-          {projects.map((project) => (
-            <motion.div key={project.id} variants={itemVariants}>
+        {categories.length > 1 && (
+          <div
+            className="projects-filters"
+            role="group"
+            aria-label={t('projects.filter_label')}
+          >
+            <button
+              type="button"
+              className={`filter-chip ${!effectiveCategory ? 'active' : ''}`}
+              aria-pressed={!effectiveCategory}
+              onClick={() => {
+                setActiveCategory(null);
+                setExpandedId(null);
+                setClickSteps({});
+              }}
+            >
+              {t('projects.all')}
+            </button>
+            {categories.map(cat => (
+              <button
+                key={cat}
+                type="button"
+                className={`filter-chip ${effectiveCategory === cat ? 'active' : ''}`}
+                aria-pressed={effectiveCategory === cat}
+                onClick={() => {
+                  setActiveCategory(cat);
+                  setExpandedId(null);
+                  setClickSteps({});
+                }}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {visibleProjects.length > 0 ? (
+          <div className="projects-grid">
+            {visibleProjects.map(project => (
               <ProjectCard
+                key={project.id}
                 project={project}
                 isExpanded={expandedId === project.id}
                 clickStep={clickSteps[project.id] || 0}
                 onToggle={() => toggleProject(project.id)}
-                setClickStep={(step: 0 | 1 | 2) => setClickSteps(prev => ({ ...prev, [project.id]: step }))}
-                currentLang={currentLang}
-                t={t}
+                setClickStep={(step: ClickStep) =>
+                  setClickSteps(prev => ({ ...prev, [project.id]: step }))
+                }
               />
-            </motion.div>
-          ))}
-        </motion.div>
+            ))}
+          </div>
+        ) : (
+          <p className="projects-empty">{t('projects.empty')}</p>
+        )}
+
+        {hasMore && (
+          <div className="projects-show-more">
+            <button
+              type="button"
+              className="show-more-btn"
+              aria-expanded={showAll}
+              onClick={() => {
+                setShowAll(v => !v);
+                setExpandedId(null);
+                setClickSteps({});
+              }}
+            >
+              {showAll
+                ? t('projects.show_less')
+                : t('projects.show_all', { count: orderedProjects.length })}
+              <ChevronDown
+                size={18}
+                style={{ transform: showAll ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

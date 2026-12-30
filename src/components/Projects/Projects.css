@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 2rem;
-  align-items: stretch;
+  align-items: start;
 }
 
 /* Card Container */
@@ -19,6 +19,18 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  animation: project-card-in 0.3s ease;
+}
+
+@keyframes project-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .project-card.expanded {
@@ -67,56 +79,14 @@
   transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.project-bg-placeholder {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 245, 255, 0.03) 0%,
-    transparent 70%
-  );
-}
-
-.project-bg-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.1) 0%,
-    rgba(0, 0, 0, 0.05) 40%,
-    rgba(0, 0, 0, 0.4) 85%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
-  transition: opacity 0.3s ease;
-}
-
-.project-card:hover .project-bg-image {
-  transform: scale(1.08);
-}
-
-.project-card:hover .project-bg-overlay {
-  opacity: 0.9;
-}
-
-.project-card.expanded .project-bg-image {
-  transform: scale(1.05);
-}
-
-/* Par claro/escuro: as DUAS variantes ficam no DOM e o CSS decide qual
-   exibir, sincronizado com a classe .light-theme do <html>. A troca vira
-   apenas uma mudança de classe (sem fetch de imagem e sem re-render do
-   React), por isso é instantânea. */
+/* Print do projeto (tema claro/escuro): as duas variantes ficam no DOM e o
+   CSS mostra só a do tema atual, sincronizado com a classe .light-theme. */
 .project-bg-png-wrapper {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  animation: project-bg-in 0.3s ease;
 }
 
 .project-bg-png {
@@ -137,6 +107,64 @@
 
 .light-theme .project-bg-png-light {
   opacity: 1;
+}
+
+@keyframes project-bg-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Fallback para projetos sem imagem: fundo gerado + título */
+.project-bg-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 2rem 6rem;
+  background:
+    radial-gradient(circle at 25% 20%, var(--accent-soft), transparent 55%),
+    radial-gradient(circle at 80% 85%, var(--accent-soft), transparent 50%),
+    var(--card-bg);
+}
+
+.project-bg-fallback-title {
+  font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  word-break: break-word;
+  color: var(--text-primary);
+}
+
+.project-bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.1) 0%,
+    rgba(0, 0, 0, 0.05) 35%,
+    rgba(0, 0, 0, 0.5) 80%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.project-card:hover .project-bg-image {
+  transform: scale(1.08);
+}
+
+.project-card:hover .project-bg-overlay {
+  opacity: 0.9;
+}
+
+.project-card.expanded .project-bg-image {
+  transform: scale(1.05);
 }
 
 /* Botões sobrepostos */
@@ -181,6 +209,31 @@
   transform: translateY(-2px) rotate(15deg);
 }
 
+/* Gatilho invisível que cobre o card (expande com 1 clique) */
+.project-card-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: inherit;
+  font: inherit;
+  color: inherit;
+}
+
+.project-card-trigger:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+
+.project-card.expanded .project-card-trigger {
+  display: none;
+}
+
 /* Footer do card */
 .project-card-footer {
   position: absolute;
@@ -189,9 +242,29 @@
   right: 0;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
+  gap: 1rem;
   padding: 1.25rem 1.5rem;
-  z-index: 10;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.project-card-footer-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.project-card-title {
+  font-size: clamp(0.95rem, 2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  overflow-wrap: anywhere;
 }
 
 .project-category-badge {
@@ -233,17 +306,67 @@
   z-index: 10;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.85) 0%,
-    rgba(0, 0, 0, 0.95) 100%
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.97) 100%
   );
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+  animation: project-details-in 0.25s ease;
+}
+
+@keyframes project-details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .project-details-inner {
   padding: 1.75rem;
+}
+
+.project-expanded-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.project-expanded-header .project-title-expanded {
+  margin-bottom: 0;
+}
+
+.project-collapse-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.project-collapse-btn:hover {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #030303;
+}
+
+.project-collapse-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .project-title-expanded {
@@ -307,6 +430,112 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* Filtros por categoria */
+.projects-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 2.5rem;
+}
+
+.filter-chip {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.filter-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-color);
+}
+
+.filter-chip.active {
+  background: var(--accent-color);
+  color: #030303;
+  border-color: var(--accent-color);
+  box-shadow: 0 6px 18px rgba(0, 245, 255, 0.25);
+}
+
+.filter-chip:focus-visible,
+.show-more-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* Botão ver todos / mostrar menos */
+.projects-show-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.show-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-color);
+  background: transparent;
+  color: var(--accent-color);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.show-more-btn:hover {
+  background: var(--accent-color);
+  color: #030303;
+  box-shadow: 0 10px 30px rgba(0, 245, 255, 0.25);
+}
+
+.show-more-btn svg {
+  opacity: 1 !important;
+  transition: transform 0.3s ease;
+}
+
+.projects-empty {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .projects-filters {
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-chip {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.72rem;
+  }
+
+  .project-card-title {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .project-card-title {
+    font-size: 0.85rem;
+  }
+
+  .project-card-footer {
+    gap: 0.5rem;
+  }
 }
 
 .tag-expanded {

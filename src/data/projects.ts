@@ -13,10 +13,74 @@ export interface Project {
   imageDark?: string;
   imageLight?: string;
   hasPngStep?: boolean;
+  featured?: boolean;
   comingSoon?: boolean;
 }
 
-export const projects: Project[] = [
+/** Texto em um idioma só (string) ou traduzido ({ pt, en, es }). */
+export type LocalizedText = string | Record<string, string>;
+
+/**
+ * Formato simplificado de cadastro. Todos os campos de texto aceitam
+ * uma string (usada em pt/en/es) ou um objeto por idioma.
+ * Idiomas omitidos caem automaticamente para o português.
+ */
+export interface ProjectInput {
+  id?: number;
+  title: LocalizedText;
+  category?: LocalizedText;
+  description: LocalizedText;
+  problem: LocalizedText;
+  solution?: LocalizedText;
+  result: LocalizedText;
+  tags: string[];
+  githubUrl: string;
+  caseStudyUrl?: string;
+  /** Deriva as imagens: /svg/{slug}.svg, /projetos/dark/{slug}-dark.webp e /projetos/light/{slug}-light.webp */
+  slug?: string;
+  image?: string;
+  imageDark?: string;
+  imageLight?: string;
+  hasPngStep?: boolean;
+  /** Aparece primeiro e na lista inicial (sem filtro). */
+  featured?: boolean;
+  comingSoon?: boolean;
+}
+
+const localize = (value: LocalizedText | undefined): Record<string, string> => {
+  if (!value) return {};
+  if (typeof value === 'string') return { pt: value, en: value, es: value };
+  const pt = value.pt ?? Object.values(value)[0] ?? '';
+  return { en: pt, es: pt, ...value, pt };
+};
+
+const normalizeProject = (input: ProjectInput, fallbackId: number): Project => {
+  const { slug } = input;
+  const image = input.image ?? (slug ? `/svg/${slug}.svg` : undefined);
+  const imageDark = input.imageDark ?? (slug ? `/projetos/dark/${slug}-dark.webp` : undefined);
+  const imageLight = input.imageLight ?? (slug ? `/projetos/light/${slug}-light.webp` : undefined);
+
+  return {
+    id: input.id ?? fallbackId,
+    title: localize(input.title),
+    category: localize(input.category ?? input.title),
+    description: localize(input.description),
+    problem: localize(input.problem),
+    solution: localize(input.solution ?? input.description),
+    result: localize(input.result),
+    tags: input.tags,
+    githubUrl: input.githubUrl,
+    caseStudyUrl: input.caseStudyUrl,
+    image,
+    imageDark,
+    imageLight,
+    hasPngStep: input.hasPngStep ?? Boolean(imageDark || imageLight),
+    featured: input.featured,
+    comingSoon: input.comingSoon,
+  };
+};
+
+const projectInputs: ProjectInput[] = [
   {
     id: 1,
     title: {
@@ -25,10 +89,11 @@ export const projects: Project[] = [
       es: "DB Analysis"
     },
     category: {
-      pt: "DB Analysis",
-      en: "DB Analysis",
-      es: "DB Analysis"
+      pt: "Data Viz",
+      en: "Data Viz",
+      es: "Data Viz"
     },
+    featured: true,
     description: {
       pt: "Dashboard interativo que visualiza dados de nascidos vivos no Brasil (2019–2023) com dados reais do SINASC/DataSUS, tornando indicadores de saúde pública acessíveis.",
       en: "Interactive dashboard visualizing Brazilian live birth data (2019–2023) from real SINASC/DataSUS records, making public health indicators accessible.",
@@ -53,48 +118,8 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/manoelja/data-base-analysis",
     caseStudyUrl: "https://data-base-analysis.vercel.app",
     image: "/svg/data-base-analysis.svg",
-    imageDark: "/dark/data-base-analysis-dark.png",
-    imageLight: "/light/data-base-analysis-light.png",
-    hasPngStep: true
-  },
-  {
-    id: 2,
-    title: {
-      pt: "About LogosAI",
-      en: "About LogosAI",
-      es: "About LogosAI"
-    },
-    category: {
-      pt: "About LogosAI",
-      en: "About LogosAI",
-      es: "About LogosAI"
-    },
-    description: {
-      pt: "Plataforma multiplataforma (Mobile e Web) de personalização espiritual com IA Generativa: o usuário define duração e tema, e a IA gera devocionais bíblicos.",
-      en: "Cross-platform (Mobile & Web) spiritual personalization app with Generative AI: users set duration and theme, and AI writes Bible-based devotionals.",
-      es: "Plataforma multiplataforma (Mobile y Web) de personalización espiritual con IA Generativa: el usuario define duración y tema, y la IA genera devocionales bíblicos."
-    },
-    problem: {
-      pt: "Falta de devocionais personalizados que se adaptem ao momento emocional e à duração desejada pelo usuário, com fundamentação bíblica confiável.",
-      en: "Difficulty finding personalized devotionals that fit the user's emotional moment and desired duration, with reliable biblical grounding.",
-      es: "Dificultad para encontrar devocionales personalizados que se adapten al momento emocional y a la duración deseada por el usuario, con fundamento bíblico confiable."
-    },
-    solution: {
-      pt: "Plataforma com backend FastAPI + Python, frontend Next.js + TypeScript + Redux, mobile em React Native e arquitetura RAG para gerar devocionais personalizados.",
-      en: "Platform with a FastAPI + Python backend, Next.js + TypeScript + Redux frontend, React Native mobile app, and RAG architecture to generate personalized devotionals.",
-      es: "Plataforma con backend FastAPI + Python, frontend Next.js + TypeScript + Redux, mobile en React Native y arquitectura RAG para generar devocionales personalizados."
-    },
-    result: {
-      pt: "Aplicação multiplataforma completa com API REST, web app e mobile, gerando devocionais personalizados por IA com base teológica sólida.",
-      en: "Complete multiplatform application with REST API, web app, and mobile, generating AI-powered personalized devotionals with solid theological foundation.",
-      es: "Aplicación multiplataforma completa con API REST, web app y mobile, generando devocionales personalizados por IA con base teológica sólida."
-    },
-    tags: ["FastAPI", "Python", "Next.js", "TypeScript", "RAG", "AI"],
-    githubUrl: "#",
-    caseStudyUrl: "#",
-    image: "/svg/About-LogosAI.svg",
-    imageDark: "/dark/About-LogosAI-dark.png",
-    imageLight: "/light/About-LogosAI-light.png",
+    imageDark: "/projetos/dark/data-base-analysis-dark.webp",
+    imageLight: "/projetos/light/data-base-analysis-light.webp",
     hasPngStep: true
   },
   {
@@ -105,10 +130,11 @@ export const projects: Project[] = [
       es: "Dataguia"
     },
     category: {
-      pt: "Dataguia",
-      en: "Dataguia",
-      es: "Dataguia"
+      pt: "Educação",
+      en: "Education",
+      es: "Educación"
     },
+    featured: true,
     description: {
       pt: "Plataforma educacional gratuita que mapeia todo o universo da área de dados — história, subáreas, profissões, ferramentas e tecnologias — em português brasileiro.",
       en: "Free educational platform that maps the entire data universe — history, subareas, careers, tools and technologies — in Brazilian Portuguese.",
@@ -133,8 +159,8 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/manoelja/dataguia",
     caseStudyUrl: "https://dataguia.vercel.app",
     image: "/svg/dataguia.svg",
-    imageDark: "/dark/dataguia-dark.png",
-    imageLight: "/light/dataguia-light.png",
+    imageDark: "/projetos/dark/dataguia-dark.webp",
+    imageLight: "/projetos/light/dataguia-light.webp",
     hasPngStep: true
   },
   {
@@ -145,10 +171,11 @@ export const projects: Project[] = [
       es: "Cyber Data Security"
     },
     category: {
-      pt: "Cyber Data Security",
-      en: "Cyber Data Security",
-      es: "Cyber Data Security"
+      pt: "Segurança",
+      en: "Security",
+      es: "Seguridad"
     },
+    featured: true,
     description: {
       pt: "Hub educacional que explora a dualidade entre cibersegurança e ciência de dados — inteligência defensiva, criptografia, detecção de ameaças e ética digital.",
       en: "Educational hub exploring the duality between cybersecurity and data science — defensive intelligence, cryptography, threat detection, and digital ethics.",
@@ -173,8 +200,8 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/manoelja/cyber-data-security",
     caseStudyUrl: "https://cyber-data-security.vercel.app",
     image: "/svg/cyber-data-security.svg",
-    imageDark: "/dark/cyber-data-security-dark.png",
-    imageLight: "/light/cyber-data-security-light.png",
+    imageDark: "/projetos/dark/cyber-data-security-dark.webp",
+    imageLight: "/projetos/light/cyber-data-security-light.webp",
     hasPngStep: true
   },
   {
@@ -185,9 +212,9 @@ export const projects: Project[] = [
       es: "DATAONE"
     },
     category: {
-      pt: "DATAONE",
-      en: "DATAONE",
-      es: "DATAONE"
+      pt: "Web App",
+      en: "Web App",
+      es: "Web App"
     },
     description: {
       pt: "Plataforma web que transforma dados brutos em informações úteis — upload de CSV/Excel, limpeza, formatação, análise automática e exportação com poucos cliques.",
@@ -213,8 +240,8 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/manoelja/dataone",
     caseStudyUrl: "https://dataone.streamlit.app",
     image: "/svg/dataone.svg",
-    imageDark: "/dark/dataone-dark.png",
-    imageLight: "/light/dataone-light.png",
+    imageDark: "/projetos/dark/dataone-dark.webp",
+    imageLight: "/projetos/light/dataone-light.webp",
     hasPngStep: true
   },
   {
@@ -225,9 +252,9 @@ export const projects: Project[] = [
       es: "SAAU"
     },
     category: {
-      pt: "SAAU",
-      en: "SAAU",
-      es: "SAAU"
+      pt: "Web App",
+      en: "Web App",
+      es: "Web App"
     },
     description: {
       pt: "Sistema de Agendamento de Avaliações Universitárias — plataforma web para gerenciar provas e avaliações acadêmicas com integração institucional e notificações.",
@@ -253,8 +280,8 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/manoelja/agendamento-avaliacoes",
     caseStudyUrl: "https://agendamento-avaliacoes-xujc.vercel.app/login",
     image: "/svg/agendamento-avaliacoes.svg",
-    imageDark: "/dark/agendamento-avaliacoes-dark.png",
-    imageLight: "/light/agendamento-avaliacoes-light.png",
+    imageDark: "/projetos/dark/agendamento-avaliacoes-dark.webp",
+    imageLight: "/projetos/light/agendamento-avaliacoes-light.webp",
     hasPngStep: true
   },
   {
@@ -265,9 +292,9 @@ export const projects: Project[] = [
       es: "COVID Goiânia Dashboard"
     },
     category: {
-      pt: "COVID Goiânia",
-      en: "COVID Goiânia",
-      es: "COVID Goiânia"
+      pt: "Data Viz",
+      en: "Data Viz",
+      es: "Data Viz"
     },
     description: {
       pt: "Dashboard interativo que conta a história da COVID-19 em Goiânia em 2021 a partir de dados oficiais do Ministério da Saúde — quase 290 mil registros de casos e óbitos.",
@@ -293,8 +320,8 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/manoelja/r-introduction",
     caseStudyUrl: "https://r-introduction.vercel.app",
     image: "/svg/r-introduction.svg",
-    imageDark: "/dark/r-introduction-dark.jpg",
-    imageLight: "/light/r-introduction-light.png",
+    imageDark: "/projetos/dark/r-introduction-dark.webp",
+    imageLight: "/projetos/light/r-introduction-light.webp",
     hasPngStep: true
   },
   {
@@ -305,9 +332,9 @@ export const projects: Project[] = [
       es: "SRAG 2026 — Estadística Descriptiva"
     },
     category: {
-      pt: "Estatística Descritiva",
-      en: "Descriptive Statistics",
-      es: "Estadística Descriptiva"
+      pt: "Data Viz",
+      en: "Data Viz",
+      es: "Data Viz"
     },
     description: {
       pt: "Site de análise descritiva das notificações de SRAG no Brasil em 2026, com dados oficiais do SIVEP-Gripe (SUS) — 170.328 registros em gráficos e filtros acessíveis.",
@@ -333,8 +360,224 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/manoelja/descriptive-statistics",
     caseStudyUrl: "https://descriptive-statistics.vercel.app",
     image: "/svg/descriptive-statistics.svg",
-    imageDark: "/dark/descriptive-statistics-dark.jpg",
-    imageLight: "/light/descriptive-statistics-light.jpg",
+    imageDark: "/projetos/dark/descriptive-statistics-dark.webp",
+    imageLight: "/projetos/light/descriptive-statistics-light.webp",
+    hasPngStep: true
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // NOVOS PROJETOS — adicione novos objetos aqui embaixo.
+  // Formato curto (veja COMO_ADICIONAR_PROJETO.md):
+  //
+  // {
+  //   title: "Nome do Projeto",
+  //   category: "Web App",
+  //   description: "Resumo em uma frase.",
+  //   problem: "Qual problema ele resolve.",
+  //   result: "Qual foi o resultado/impacto.",
+  //   tags: ["React", "TypeScript"],
+  //   githubUrl: "", // URL do repositório no GitHub
+  //   caseStudyUrl: "", // URL do projeto publicado (opcional)
+  //   slug: "nome-do-projeto", // opcional (projetos com tema): busca imagens em public/svg, public/projetos/dark e public/projetos/light
+  //   featured: false // opcional: true coloca o projeto em destaque
+  // },
+  // ─────────────────────────────────────────────────────────────
+  {
+    title: "Big Data Explorer",
+    category: {
+      pt: "Big Data",
+      en: "Big Data",
+      es: "Big Data"
+    },
+    description: {
+      pt: "Painel web que transforma um estudo acadêmico sobre risco de diabetes em uma experiência explorável, com 768 participantes, 7 sinais clínicos, simulador de perfis e ajuste de limiar de decisão.",
+      en: "Web dashboard that turns an academic diabetes-risk study into an explorable experience, with 768 participants, 7 clinical signals, a profile simulator, and decision-threshold tuning.",
+      es: "Panel web que convierte un estudio académico sobre riesgo de diabetes en una experiencia explorable, con 768 participantes, 7 señales clínicas, simulador de perfiles y ajuste del umbral de decisión."
+    },
+    problem: {
+      pt: "Apresentar um estudo de saúde apenas com tabelas e fórmulas dificulta entender de onde vêm os dados, como o modelo aprende e quais são os seus limites.",
+      en: "Presenting a health study only through tables and formulas makes it hard to understand where the data comes from, how the model learns, and what its limits are.",
+      es: "Presentar un estudio de salud solo con tablas y fórmulas dificulta entender de dónde vienen los datos, cómo aprende el modelo y cuáles son sus límites."
+    },
+    solution: {
+      pt: "Pipeline com correção de 652 valores impossíveis, exclusão de sinais com mais de 30% de ausência e regressão logística treinada em 537 casos e testada em 231, com simulador clínico, limiar ajustável e glossário de metodologia.",
+      en: "Pipeline fixing 652 impossible values, excluding signals with over 30% missing data, and a logistic regression trained on 537 cases and tested on 231, with a clinical simulator, adjustable threshold, and methodology glossary.",
+      es: "Pipeline que corrige 652 valores imposibles, excluye señales con más de 30% de ausencia y entrena una regresión logística con 537 casos y prueba con 231, con simulador clínico, umbral ajustable y glosario de metodología."
+    },
+    result: {
+      pt: "Modelo com AUC 0,833 e 75,3% de acerto no teste, identificando 56,0% dos casos de diabetes; todo o processamento roda no navegador, sem enviar nem salvar perfis.",
+      en: "Model with 0.833 AUC and 75.3% test accuracy, identifying 56.0% of diabetes cases; all processing runs in the browser without sending or storing profiles.",
+      es: "Modelo con AUC 0,833 y 75,3% de acierto en la prueba, que identifica el 56,0% de los casos de diabetes; todo el procesamiento ocurre en el navegador, sin enviar ni guardar perfiles."
+    },
+    tags: ["Big Data", "Regressão Logística", "Saúde", "Simulador"],
+    githubUrl: "https://github.com/manoelja/big-data-explorer",
+    caseStudyUrl: "https://big-data-explorer.vercel.app",
+    image: "/svg/big-data-explorer.svg",
+    imageDark: "/projetos/sem-tema/big-data-explorer.webp",
+    imageLight: "/projetos/sem-tema/big-data-explorer.webp",
+    hasPngStep: true
+  },
+  {
+    title: "Atlas COVID-19 EUA",
+    category: {
+      pt: "Big Data",
+      en: "Big Data",
+      es: "Big Data"
+    },
+    description: {
+      pt: "Mapa interativo que mostra como a COVID-19 avançou em 63 cidades e condados dos Estados Unidos entre maio e outubro de 2020, com 22 semanas, seis capítulos e gráficos complementares.",
+      en: "Interactive map showing how COVID-19 spread across 63 US cities and counties between May and October 2020, with 22 weeks, six chapters, and complementary charts.",
+      es: "Mapa interactivo que muestra cómo avanzó la COVID-19 en 63 ciudades y condados de Estados Unidos entre mayo y octubre de 2020, con 22 semanas, seis capítulos y gráficos complementarios."
+    },
+    problem: {
+      pt: "Tabelas e números soltos tornam difícil acompanhar a evolução da pandemia no tempo, comparar localidades e perceber as diferenças de letalidade e o recorte racial.",
+      en: "Tables and isolated numbers make it hard to follow the pandemic over time, compare locations, and grasp differences in fatality and racial breakdown.",
+      es: "Las tablas y los números sueltos dificultan seguir la evolución de la pandemia en el tiempo, comparar localidades y percibir las diferencias de letalidad y el recorte racial."
+    },
+    solution: {
+      pt: "História visual com mapa de círculos proporcionais ao volume de casos e coloridos pela letalidade aparente, navegação por 22 semanas, linha do tempo e laboratório com séries semanais, ranking por estado e explorador de localidades.",
+      en: "Visual story with a map of circles sized by case volume and colored by apparent fatality, navigation across 22 weeks, a timeline, and a lab with weekly series, state rankings, and a location explorer.",
+      es: "Historia visual con un mapa de círculos proporcionales al volumen de casos y coloreados por la letalidad aparente, navegación por 22 semanas, línea de tiempo y laboratorio con series semanales, ranking por estado y explorador de localidades."
+    },
+    result: {
+      pt: "Retrato de 2.331.545 casos e 64.292 óbitos (letalidade aparente de 2,76%), com seis capítulos de leitura e respostas às perguntas da atividade; o pico de casos ocorreu em 17/07/2020.",
+      en: "A portrait of 2,331,545 cases and 64,292 deaths (2.76% apparent fatality), with six reading chapters and answers to the activity questions; cases peaked on 2020-07-17.",
+      es: "Retrato de 2.331.545 casos y 64.292 óbitos (letalidad aparente de 2,76%), con seis capítulos de lectura y respuestas a las preguntas de la actividad; el pico de casos fue el 17/07/2020."
+    },
+    tags: ["Big Data", "COVID-19", "Data Viz", "Saúde Pública", "Mapa Interativo"],
+    githubUrl: "https://github.com/manoelja/big-data-insights",
+    caseStudyUrl: "https://big-data-insights.vercel.app",
+    image: "/svg/big-data-insights.svg",
+    imageDark: "/projetos/sem-tema/big-data-insights.webp",
+    imageLight: "/projetos/sem-tema/big-data-insights.webp",
+    hasPngStep: true
+  },
+  {
+    title: "EducaData Brasil",
+    category: {
+      pt: "Educação",
+      en: "Education",
+      es: "Educación"
+    },
+    description: {
+      pt: "Landing page de dados abertos da educação básica brasileira: apresenta Censo Escolar, SAEB/IDEB, IBGE e indicadores de fluxo, e integra um painel interativo do Censo 2022.",
+      en: "Landing page for Brazilian basic education open data: presents the School Census, SAEB/IDEB, IBGE, and flow indicators, and includes an interactive 2022 Census dashboard.",
+      es: "Landing page de datos abiertos de la educación básica brasileña: presenta el Censo Escolar, SAEB/IDEB, IBGE e indicadores de flujo, e integra un panel interactivo del Censo 2022."
+    },
+    problem: {
+      pt: "Indicadores educacionais públicos ficam espalhados em bases e planilhas técnicas, dificultando o acesso de gestores, professores e pesquisadores.",
+      en: "Public education indicators are scattered across technical databases and spreadsheets, making them hard for managers, teachers, and researchers to access.",
+      es: "Los indicadores educativos públicos están dispersos en bases y planillas técnicas, lo que dificulta el acceso de gestores, docentes e investigadores."
+    },
+    solution: {
+      pt: "Página com hero animado, seis recortes em destaque, fontes e método, painel do Censo 2022 (IBGE/SIDRA) carregado sob demanda e dois acabamentos de quadro (lousa verde e ardósia escura), com fundo vetorial em CSS/SVG/canvas.",
+      en: "Page with an animated hero, six highlighted analyses, data sources and method, an on-demand 2022 Census dashboard (IBGE/SIDRA), and two chalkboard finishes (green board and dark slate) with a CSS/SVG/canvas vector background.",
+      es: "Página con hero animado, seis recortes destacados, fuentes y método, panel del Censo 2022 (IBGE/SIDRA) cargado bajo demanda y dos acabados de pizarrón (verde y pizarra oscura), con fondo vectorial en CSS/SVG/canvas."
+    },
+    result: {
+      pt: "Experiência em 3 idiomas (pt/en/es), responsiva e acessível, com indicadores do Censo 2022 por localidade, idade, sexo, cor/raça e grupo etário, e dados carregados sob demanda fora do bundle.",
+      en: "A responsive, accessible experience in 3 languages (pt/en/es), with 2022 Census indicators by locality, age, sex, race/color, and age group, and data loaded on demand outside the bundle.",
+      es: "Experiencia responsiva y accesible en 3 idiomas (pt/en/es), con indicadores del Censo 2022 por localidad, edad, sexo, color/raza y grupo de edad, y datos cargados bajo demanda fuera del bundle."
+    },
+    tags: ["React 19", "TypeScript", "Vite", "Framer Motion", "i18next", "Vitest"],
+    githubUrl: "https://github.com/manoelja/educa-data",
+    caseStudyUrl: "https://educa-data.vercel.app",
+    image: "/svg/educa-data.svg",
+    imageDark: "/projetos/dark/educa-data-dark.webp",
+    imageLight: "/projetos/light/educa-data-light.webp",
+    hasPngStep: true
+  },
+  {
+    title: {
+      pt: "São Paulo em 3D — SINASC 2023",
+      en: "São Paulo in 3D — SINASC 2023",
+      es: "São Paulo en 3D — SINASC 2023"
+    },
+    category: {
+      pt: "Data Viz",
+      en: "Data Viz",
+      es: "Data Viz"
+    },
+    description: {
+      pt: "Diorama urbano interativo que percorre os 96 distritos de São Paulo em 3D e apresenta os 65.535 nascimentos do SINASC 2023 em uma jornada de scroll com seis capítulos.",
+      en: "Interactive urban diorama that travels through São Paulo's 96 districts in 3D and presents the 65,535 births from SINASC 2023 in a six-chapter scroll journey.",
+      es: "Diorama urbano interactivo que recorre los 96 distritos de São Paulo en 3D y presenta los 65.535 nacimientos del SINASC 2023 en un viaje de scroll con seis capítulos."
+    },
+    problem: {
+      pt: "Dar escala a dados de saúde pública sem abrir a análise com tabelas: a cidade vira o palco e cada nascimento vira um ponto na cena.",
+      en: "Give scale to public health data without opening the analysis with tables: the city becomes the stage and each birth becomes a point in the scene.",
+      es: "Dar escala a los datos de salud pública sin abrir el análisis con tablas: la ciudad se vuelve el escenario y cada nacimiento, un punto en la escena."
+    },
+    solution: {
+      pt: "Cena Three.js com malha dos 96 distritos, 30.285 edificações e nuvem de 65.535 nascimentos em binários compactos (SPC1/SPB1, ~328 KB para os pontos), câmera interpolada entre oito poses e pipeline offline em Python e Node.",
+      en: "Three.js scene with the 96-district mesh, 30,285 buildings, and a 65,535-birth point cloud in compact binaries (SPC1/SPB1, ~328 KB for the points), camera interpolated across eight poses, and an offline Python/Node pipeline.",
+      es: "Escena Three.js con la malla de los 96 distritos, 30.285 edificaciones y una nube de 65.535 nacimientos en binarios compactos (SPC1/SPB1, ~328 KB para los puntos), cámara interpolada entre ocho poses y pipeline offline en Python y Node."
+    },
+    result: {
+      pt: "Experiência 100% front-end com capítulos sobre perfil dos nascimentos, cor/raça, peso, tipo de parto e grupos de Robson; funciona sem WebGL com fallback em HTML/SVG e sem backend, API ou banco de dados.",
+      en: "A 100% front-end experience covering birth profile, race/color, weight, delivery type, and Robson groups; it works without WebGL via an HTML/SVG fallback and has no backend, API, or database.",
+      es: "Experiencia 100% front-end con capítulos sobre perfil de nacimientos, color/raza, peso, tipo de parto y grupos de Robson; funciona sin WebGL con fallback en HTML/SVG y sin backend, API ni base de datos."
+    },
+    tags: ["React 19", "TypeScript", "Three.js", "Vite 8", "CSS", "Vitest"],
+    githubUrl: "https://github.com/manoelja/multi-population-analysis",
+    caseStudyUrl: "https://multi-population-analysis.vercel.app",
+    image: "/svg/multi-population-analysis.svg",
+    imageDark: "/projetos/sem-tema/multi-population-analysis.webp",
+    imageLight: "/projetos/sem-tema/multi-population-analysis.webp",
+    hasPngStep: true
+  },
+  {
+    title: {
+      pt: "Probabilidade & Inferência Estatística",
+      en: "Probability & Statistical Inference",
+      es: "Probabilidad e Inferencia Estadística"
+    },
+    category: {
+      pt: "Estatística",
+      en: "Statistics",
+      es: "Estadística"
+    },
+    description: {
+      pt: "Jornada 3D interativa sobre nascidos vivos (SINASC/DataSUS, 2024): probabilidade com Binomial, Poisson e Normal e inferência sobre uma amostra de 200 recém-nascidos diante de 2.389.325 registros.",
+      en: "Interactive 3D journey through live births (SINASC/DataSUS, 2024): probability with Binomial, Poisson, and Normal distributions, and inference on a sample of 200 newborns against 2,389,325 records.",
+      es: "Viaje 3D interactivo sobre nacidos vivos (SINASC/DataSUS, 2024): probabilidad con Binomial, Poisson y Normal e inferencia sobre una muestra de 200 recién nacidos frente a 2.389.325 registros."
+    },
+    problem: {
+      pt: "Transformar exercícios de probabilidade e inferência em algo além do relatório em PDF, mostrando os cálculos de forma visual, interativa e verificável.",
+      en: "Go beyond a PDF report for probability and inference exercises, showing calculations in a visual, interactive, and verifiable way.",
+      es: "Llevar los ejercicios de probabilidad e inferencia más allá del informe en PDF, mostrando los cálculos de forma visual, interactiva y verificable."
+    },
+    solution: {
+      pt: "Seis salas 3D com cenas em Three.js, sliders que recalculam as distribuições ao vivo, resolução passo a passo e matemática validada contra o R 4.6.0, com o processamento estatístico feito offline.",
+      en: "Six 3D rooms with Three.js scenes, sliders that recalculate distributions live, step-by-step solutions, and math validated against R 4.6.0, with statistical processing done offline.",
+      es: "Seis salas 3D con escenas en Three.js, sliders que recalculan las distribuciones en vivo, resolución paso a paso y matemática validada con R 4.6.0, con el procesamiento estadístico hecho offline."
+    },
+    result: {
+      pt: "Trabalho completo com as duas partes da atividade: três questões de probabilidade e duas de inferência (média do APGAR1 e proporção de peso ≥ 2.500 g), com IC de 95% e testes de hipóteses conferidos.",
+      en: "A complete assignment covering both parts of the activity: three probability questions and two inference questions (APGAR1 mean and birth-weight ≥ 2,500 g proportion), with 95% confidence intervals and hypothesis tests verified.",
+      es: "Trabajo completo con las dos partes de la actividad: tres cuestiones de probabilidad y dos de inferencia (media del APGAR1 y proporción de peso ≥ 2.500 g), con IC del 95% y pruebas de hipótesis verificadas."
+    },
+    tags: ["React 19", "TypeScript", "Three.js", "Framer Motion", "Vite", "Vitest"],
+    githubUrl: "https://github.com/manoelja/statistical-data-analysis",
+    caseStudyUrl: "https://statistical-data-analysis.vercel.app",
+    image: "/svg/statistical-analysis.svg",
+    imageDark: "/projetos/sem-tema/statistical-data-analysis.webp",
+    imageLight: "/projetos/sem-tema/statistical-data-analysis.webp",
     hasPngStep: true
   }
 ];
+
+// Gera ids únicos automaticamente para projetos que não informarem `id`.
+const reservedIds = new Set(
+  projectInputs.map((p) => p.id).filter((id): id is number => typeof id === 'number')
+);
+let nextAutoId = 0;
+
+export const projects: Project[] = projectInputs.map((input) => {
+  if (typeof input.id === 'number') return normalizeProject(input, input.id);
+  do {
+    nextAutoId += 1;
+  } while (reservedIds.has(nextAutoId));
+  reservedIds.add(nextAutoId);
+  return normalizeProject(input, nextAutoId);
+});
