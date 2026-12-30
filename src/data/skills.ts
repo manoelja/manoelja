@@ -46,6 +46,15 @@ export const skills: Skill[] = [
     }
   },
   {
+    name: 'Estatística Aplicada',
+    categoryKey: 'skills.categories.ml',
+    detail: {
+      pt: 'Modelagem estatística, testes de hipóteses e inferência para decisões baseadas em dados.',
+      en: 'Statistical modeling, hypothesis testing and inference for data-driven decisions.',
+      es: 'Modelado estadístico, pruebas de hipótesis e inferencia para decisiones basadas en datos.'
+    }
+  },
+  {
     name: 'Pandas / NumPy',
     categoryKey: 'skills.categories.data_manipulation',
     detail: {
@@ -70,6 +79,15 @@ export const skills: Skill[] = [
       pt: 'Dashboards executivos e storytelling de dados.',
       en: 'Executive dashboards and data storytelling.',
       es: 'Dashboards ejecutivos y storytelling de datos.'
+    }
+  },
+  {
+    name: 'Streamlit',
+    categoryKey: 'skills.categories.visualization',
+    detail: {
+      pt: 'Criação de aplicações web interativas para dados e dashboards.',
+      en: 'Building interactive data web applications and dashboards.',
+      es: 'Creación de aplicaciones web interactivas para datos y dashboards.'
     }
   },
   {
