@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Github, Linkedin } from 'lucide-react';
 import './Footer.css';
 
 const Footer = () => {
@@ -19,6 +20,29 @@ const Footer = () => {
             <span className="footer-label">{t('nav.contact')}</span>
             <h2 className="footer-title">{t('footer.title')}</h2>
             <p className="footer-desc">{t('footer.description')}</p>
+          </div>
+
+          <div className="footer-socials">
+            <a
+              href="https://github.com/manoelja"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-social-link"
+              aria-label={t('footer.github_label')}
+            >
+              <Github size={20} />
+              <span>GitHub</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/manoelja"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-social-link"
+              aria-label={t('footer.linkedin_label')}
+            >
+              <Linkedin size={20} />
+              <span>LinkedIn</span>
+            </a>
           </div>
         </motion.div>
 
