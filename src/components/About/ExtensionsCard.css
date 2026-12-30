@@ -1,0 +1,149 @@
+/* ========== EXTENSIONS CARD ========== */
+
+.extensions-card {
+  --ext-accent: var(--accent-color);
+  --ext-accent-soft: var(--accent-soft);
+  --ext-accent-border: rgba(0, 245, 255, 0.22);
+  --ext-border: var(--card-border);
+  --ext-surface: rgba(255, 255, 255, 0.03);
+  --ext-shadow: rgba(0, 0, 0, 0.35);
+  margin-top: 1.5rem;
+  position: relative;
+  background-color: transparent;
+  border: 1px solid var(--ext-border);
+  padding: 1.75rem;
+  border-radius: 24px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.light-theme .extensions-card {
+  --ext-accent: #0e7490;
+  --ext-accent-soft: rgba(14, 116, 144, 0.1);
+  --ext-accent-border: rgba(14, 116, 144, 0.24);
+  --ext-border: rgba(0, 0, 0, 0.1);
+  --ext-surface: rgba(15, 23, 42, 0.04);
+  --ext-shadow: rgba(15, 23, 42, 0.14);
+}
+
+.extensions-card svg {
+  opacity: 1 !important;
+}
+
+.extensions-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.extensions-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--ext-accent-soft);
+  border: 1px solid var(--ext-accent-border);
+  color: var(--ext-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.extensions-card-title {
+  font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.extensions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.extension-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.extension-media {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--ext-border);
+  background: var(--ext-surface);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.extension-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.extension-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.extension-name {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.extension-institution {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ext-accent);
+  line-height: 1.4;
+}
+
+@media (pointer: fine) and (hover: hover) {
+  .extension-item:hover .extension-media {
+    border-color: var(--ext-accent-border);
+    box-shadow: 0 10px 28px var(--ext-shadow);
+  }
+  .extension-item:hover .extension-image {
+    transform: scale(1.03);
+  }
+}
+
+@media (max-width: 768px) {
+  .extensions-card {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .extensions-card {
+    padding: 1rem;
+  }
+
+  .extensions-card-title {
+    font-size: 0.95rem;
+  }
+
+  .extensions-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
