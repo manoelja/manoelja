@@ -14,7 +14,7 @@ const Navbar = ({ isCvActive = false }: NavbarProps) => {
   const [isLight, setIsLight] = useState(localStorage.getItem('theme') === 'light');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const activeSection = useActiveSection(['hero', 'about', 'skills', 'projects', 'contact']);
+  const activeSection = useActiveSection(['hero', 'about', 'journey', 'skills', 'projects', 'contact']);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -102,6 +102,7 @@ const Navbar = ({ isCvActive = false }: NavbarProps) => {
   const navLinks = [
     { id: 'hero', label: t('nav.home') },
     { id: 'about', label: t('nav.about') },
+    { id: 'journey', label: t('nav.journey') },
     { id: 'skills', label: t('nav.skills') },
     { id: 'projects', label: t('nav.projects') },
     { id: 'contact', label: t('nav.contact') },
