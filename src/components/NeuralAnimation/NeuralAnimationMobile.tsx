@@ -89,7 +89,7 @@ const NeuralAnimationMobile = ({ className, style, isGlobal }: NeuralAnimationPr
         }
       }
 
-      draw(_isLightTheme: boolean) {
+      draw() {
         if (!ctx) return;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
@@ -138,7 +138,6 @@ const NeuralAnimationMobile = ({ className, style, isGlobal }: NeuralAnimationPr
       if (!ctx || !canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const isLightTheme = document.documentElement.classList.contains('light-theme');
       const accentColor = '#00FFFF';
 
       trailParticles = trailParticles.filter(p => p.life > 0);
@@ -147,7 +146,7 @@ const NeuralAnimationMobile = ({ className, style, isGlobal }: NeuralAnimationPr
       for (let i = 0; i < allParticles.length; i++) {
         const p1 = allParticles[i];
         p1.update();
-        p1.draw(isLightTheme);
+        p1.draw();
 
         if (isGlobal && mouse.x > 0) {
           const mdx = p1.x - mouse.x;
