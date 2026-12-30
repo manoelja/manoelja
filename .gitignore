@@ -22,3 +22,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Deploy / Vercel
+.vercel
+
+# Build / tests
+*.tsbuildinfo
+coverage
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
