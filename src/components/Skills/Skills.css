@@ -124,44 +124,79 @@
   }
 }
 
-/* Mobile: card text */
+/* Mobile: 3 colunas com 4 linhas de skills */
 @media (max-width: 768px) {
+  .skills-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    align-items: stretch;
+  }
   .skill-badge {
     text-align: left;
-    padding: 1rem 1.25rem;
+    height: 100%;
+    min-height: 76px;
+    padding: 0.65rem 0.55rem;
+    border-radius: 14px;
+  }
+  .skill-content-wrapper {
+    width: 100%;
+    min-height: 54px;
+    justify-content: center;
+  }
+  .skill-main-info {
+    min-width: 0;
+    gap: 0.12rem;
   }
   .skill-name {
-    font-size: 0.85rem;
+    font-size: 0.7rem;
+    line-height: 1.22;
+    overflow-wrap: anywhere;
   }
   .skill-name-detail {
-    font-size: 0.85rem;
+    font-size: 0.68rem;
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
+    overflow-wrap: anywhere;
   }
   .skill-category {
-    font-size: 0.55rem;
+    font-size: 0.42rem;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
   }
   .skill-detail-content {
-    font-size: 0.7rem;
+    font-size: 0.56rem;
+    line-height: 1.35;
   }
 }
 
 @media (max-width: 576px) {
+  .skills-grid {
+    gap: 0.45rem;
+  }
   .skill-badge {
-    padding: 0.8rem 1rem;
-    min-height: 70px;
-  }
-  .skill-name {
-    font-size: 0.75rem;
-  }
-  .skill-name-detail {
-    font-size: 0.75rem;
-  }
-  .skill-category {
-    font-size: 0.5rem;
-  }
-  .skill-detail-content {
-    font-size: 0.6rem;
+    min-height: 66px;
+    padding: 0.55rem 0.45rem;
+    border-radius: 12px;
   }
   .skill-content-wrapper {
-    min-height: 40px;
+    min-height: 46px;
+  }
+  .skill-name {
+    font-size: 0.64rem;
+    line-height: 1.2;
+  }
+  .skill-name-detail {
+    font-size: 0.63rem;
+    margin-bottom: 0.25rem;
+  }
+  .skill-category {
+    font-size: 0.38rem;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+  .skill-detail-content {
+    font-size: 0.52rem;
+    line-height: 1.32;
   }
 }

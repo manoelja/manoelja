@@ -73,16 +73,22 @@
     ]
   },
   "journey": {
-    "title": "Trayectoria",
-    "subtitle": "De la base en TI a la especialización en datos: los pasos que construyeron mi historia profesional y académica.",
-    "flow_label": "Diagrama de flujo de la trayectoria profesional y académica",
-    "types": {
-      "education": "Formación",
-      "experience": "Experiencia",
-      "extension": "Extensión",
-      "publication": "Publicación"
-    },
-    "to_be_continued": "To be continued..."
+    "title": "Trayectoria Profesional",
+    "subtitle": "Evolución en Tecnología, Ciencia de Datos & Analytics",
+    "flow_label": "Línea de tiempo de la trayectoria profesional y académica",
+    "timeline_heading": "Línea de tiempo de la trayectoria",
+    "summary_heading": "Resumen de la trayectoria",
+    "skills_heading": "Habilidades técnicas",
+    "impact_heading": "Proyectos e impacto",
+    "impact_items": [
+      "SAAU (UniCerrado): sistema de programación de evaluaciones universitarias ideado y desarrollado durante la pasantía en FESG/UniCerrado.",
+      "PET Salud Digital: Del Cerrado a la Nube — proyecto aprobado por el Ministerio de Salud con soluciones en la nube para el SUS.",
+      "Artículo científico sobre criptomonedas y blockchain publicado en la Revista FOCO.",
+      "Dashboards de datos públicos: DB Analysis (SINASC/DataSUS) y COVID Goiânia, transformando registros oficiales en visualizaciones accesibles."
+    ],
+    "cta_heading": "Listo para los próximos desafíos",
+    "cta_text": "Abierto a oportunidades donde los datos, la tecnología y el impacto público se encuentran — siempre aprendiendo y construyendo soluciones que generan valor real.",
+    "cta_note": "Continúa..."
   },
   "skills": {
     "title": "Tech Stack",

@@ -74,16 +74,22 @@
     ]
   },
   "journey": {
-    "title": "Journey",
-    "subtitle": "From an IT foundation to data specialization: the milestones that shaped my professional and academic path.",
-    "flow_label": "Professional and academic journey flowchart",
-    "types": {
-      "education": "Education",
-      "experience": "Experience",
-      "extension": "Extension",
-      "publication": "Publication"
-    },
-    "to_be_continued": "To be continued..."
+    "title": "Professional Journey",
+    "subtitle": "Evolution in Technology, Data Science & Analytics",
+    "flow_label": "Professional and academic journey timeline",
+    "timeline_heading": "Career timeline",
+    "summary_heading": "Journey summary",
+    "skills_heading": "Technical skills",
+    "impact_heading": "Projects & impact",
+    "impact_items": [
+      "SAAU (UniCerrado): conceived and developed the university exam scheduling system during my internship at FESG/UniCerrado.",
+      "PET Digital Health: From the Cerrado to the Cloud — project approved by the Ministry of Health with cloud solutions for Brazil's public health system (SUS).",
+      "Scientific article on cryptocurrencies and blockchain published in FOCO Journal.",
+      "Public data dashboards: DB Analysis (SINASC/DataSUS) and COVID Goiânia, turning official records into accessible visualizations."
+    ],
+    "cta_heading": "Ready for the challenges ahead",
+    "cta_text": "Open to opportunities where data, technology and public impact meet — always learning and building solutions that create real value.",
+    "cta_note": "To be continued..."
   },
   "skills": {
     "title": "Tech Stack",
